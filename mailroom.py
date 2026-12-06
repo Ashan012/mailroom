@@ -49,6 +49,18 @@ def bad_join_dates(lines):
     return bad
 
 
+def check_subject(issue_text):
+    for line in issue_text.split("\n"):
+        if line.startswith("Subject:"):
+            subject = line[len("Subject:"):].strip()
+            if subject == "":
+                return ["empty"]
+            if len(subject) > 50:
+                return ["too long"]
+            return []
+    return ["missing"]
+
+
 def next_send_date(run_date_text):
     run_date = date.fromisoformat(run_date_text)
     year = run_date.year
