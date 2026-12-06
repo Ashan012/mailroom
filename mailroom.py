@@ -1,4 +1,5 @@
 import sys
+from datetime import date, timedelta
 
 
 def read_lines():
@@ -25,8 +26,53 @@ def count_by_group():
     return counts
 
 
+def joined_since(run_date_text, days):
+    run_date = date.fromisoformat(run_date_text)
+    earliest = run_date - timedelta(days=days)
+    count = 0
+    for line in subscriber_lines():
+        joined_on = line.split(",")[4]
+        joined_date = date.fromisoformat(joined_on)
+        if joined_date >= earliest and joined_date <= run_date:
+            count = count + 1
+    return count
+
+
+def next_send_date(run_date_text):
+    run_date = date.fromisoformat(run_date_text)
+    year = run_date.year
+    month = run_date.month + 1
+    if month == 13:
+        month = 1
+        year = year + 1
+    for day in range(1, 8):
+        candidate = date(year, month, day)
+        if candidate.weekday() == 0:
+            return candidate.isoformat()
+
+
+def flag_value(name):
+    for index in range(len(sys.argv)):
+        if sys.argv[index] == name:
+            return sys.argv[index + 1]
+    return None
+
+
 if len(sys.argv) > 1 and sys.argv[1] == "subscribers":
-    print("total", total_subscribers())
-    counts = count_by_group()
-    for group in counts:
-        print(group, counts[group])
+    since_days = flag_value("--since-days")
+    if since_days is None:
+        print("total", total_subscribers())
+        counts = count_by_group()
+        for group in counts:
+            print(group, counts[group])
+    else:
+        run_date_text = flag_value("--run-date")
+        if run_date_text is None:
+            run_date_text = date.today().isoformat()
+        print(joined_since(run_date_text, int(since_days)))
+
+if len(sys.argv) > 1 and sys.argv[1] == "next-send":
+    run_date_text = flag_value("--run-date")
+    if run_date_text is None:
+        run_date_text = date.today().isoformat()
+    print(next_send_date(run_date_text))
