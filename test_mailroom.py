@@ -112,3 +112,49 @@ def test_check_issue_without_footer_and_greeting_has_two_problems():
         "[Join The Steep Club](https://kettlebird.example/steep-club)\n"
     )
     assert check_issue(text) == ["greeting: missing", "footer: missing"]
+
+
+def test_check_subject_on_the_second_line_is_not_first():
+    assert check_subject("\nSubject: The Steep Club opens Monday\n") == ["not first"]
+
+
+def test_check_subject_after_a_preview_line_is_not_first():
+    assert check_subject(
+        "Preview: Your monthly tea box\nSubject: The Steep Club opens Monday\n"
+    ) == ["not first"]
+
+
+def test_check_footer_as_the_last_two_lines_has_no_problems():
+    text = (
+        "Steep well,\n"
+        "The Kettlebird Tea team\n"
+        "You're getting this because you joined the Kettlebird Tea waitlist.\n"
+        "Kettlebird Tea, Unsubscribe: {{unsubscribe_url}}\n"
+    )
+    assert check_footer(text) == []
+
+
+def test_check_footer_with_a_trailing_blank_line_has_no_problems():
+    text = (
+        "You're getting this because you joined the Kettlebird Tea waitlist.\n"
+        "Kettlebird Tea, Unsubscribe: {{unsubscribe_url}}\n"
+        "\n"
+    )
+    assert check_footer(text) == []
+
+
+def test_check_footer_before_another_line_is_not_at_end():
+    text = (
+        "You're getting this because you joined the Kettlebird Tea waitlist.\n"
+        "Kettlebird Tea, Unsubscribe: {{unsubscribe_url}}\n"
+        "P.S. See you on Monday.\n"
+    )
+    assert check_footer(text) == ["not at end"]
+
+
+def test_check_footer_in_the_wrong_order_is_wrong_order():
+    text = (
+        "Kettlebird Tea, Unsubscribe: {{unsubscribe_url}}\n"
+        "You're getting this because you joined the Kettlebird Tea waitlist.\n"
+    )
+    assert check_footer(text) == ["wrong order"]
