@@ -1,5 +1,6 @@
 from mailroom import (
     bad_join_dates,
+    check_subject,
     count_by_group,
     joined_since,
     next_send_date,
@@ -46,3 +47,29 @@ def test_bad_join_dates_flags_each_row_with_a_bad_joined_on():
         "Tom,Becker,tom.becker@example.com,gift-buyers,2026-09-22,waitlist form\n",
     ]
     assert bad_join_dates(sample_lines) == [1]
+
+
+def test_check_subject_the_steep_club_opens_monday_has_no_problems():
+    assert check_subject("Subject: The Steep Club opens Monday\n") == []
+
+
+def test_check_subject_50_characters_has_no_problems():
+    assert check_subject("Subject: Your Steep Club box ships on Monday with new teas.\n") == []
+
+
+def test_check_subject_51_characters_is_too_long():
+    assert check_subject("Subject: Your Steep Club box ships on Monday with fresh teas\n") == [
+        "too long"
+    ]
+
+
+def test_check_subject_empty_is_empty():
+    assert check_subject("Subject: \n") == ["empty"]
+
+
+def test_check_subject_only_spaces_is_empty():
+    assert check_subject("Subject:     \n") == ["empty"]
+
+
+def test_check_subject_missing_subject_line_is_missing():
+    assert check_subject("Preview: Your monthly tea box\n") == ["missing"]
