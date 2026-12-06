@@ -1,9 +1,15 @@
 from mailroom import (
     bad_join_dates,
+    check_footer,
+    check_greeting,
+    check_issue,
+    check_links,
+    check_preview,
     check_subject,
     count_by_group,
     joined_since,
     next_send_date,
+    read_issue_text,
     subscriber_lines,
     total_subscribers,
 )
@@ -73,3 +79,36 @@ def test_check_subject_only_spaces_is_empty():
 
 def test_check_subject_missing_subject_line_is_missing():
     assert check_subject("Preview: Your monthly tea box\n") == ["missing"]
+
+
+def test_issue_01_has_no_problems():
+    assert check_issue(read_issue_text("issues/issue-01.md")) == []
+
+
+def test_check_preview_91_characters_is_too_long():
+    preview_text = "Your monthly tea box chosen by our blenders. Founding members get the first box free today."
+    assert check_preview("Preview: " + preview_text + "\n") == ["too long"]
+
+
+def test_check_greeting_without_first_name_is_missing():
+    assert check_greeting("Hi,\n\nWelcome back to the Steep Club.\n") == ["missing"]
+
+
+def test_check_links_two_links_is_too_many():
+    text = (
+        "[Join The Steep Club](https://kettlebird.example/steep-club)\n"
+        "[Read the blog](http://kettlebird.example/blog)\n"
+    )
+    assert check_links(text) == ["too many links"]
+
+
+def test_check_issue_without_footer_and_greeting_has_two_problems():
+    text = (
+        "Subject: The Steep Club opens Monday\n"
+        "Preview: Your monthly tea box.\n"
+        "\n"
+        "Hi,\n"
+        "\n"
+        "[Join The Steep Club](https://kettlebird.example/steep-club)\n"
+    )
+    assert check_issue(text) == ["greeting: missing", "footer: missing"]
