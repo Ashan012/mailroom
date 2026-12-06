@@ -38,6 +38,17 @@ def joined_since(run_date_text, days):
     return count
 
 
+def bad_join_dates(lines):
+    bad = []
+    for index in range(len(lines)):
+        joined_on = lines[index].split(",")[4]
+        try:
+            date.fromisoformat(joined_on)
+        except ValueError:
+            bad.append(index + 1)
+    return bad
+
+
 def next_send_date(run_date_text):
     run_date = date.fromisoformat(run_date_text)
     year = run_date.year
