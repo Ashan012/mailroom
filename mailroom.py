@@ -7,6 +7,14 @@ def read_lines():
         return file.readlines()
 
 
+def read_issue_text(path):
+    text = ""
+    with open(path) as file:
+        for line in file:
+            text = text + line
+    return text
+
+
 def subscriber_lines():
     return read_lines()[1:]
 
@@ -61,6 +69,62 @@ def check_subject(issue_text):
     return ["missing"]
 
 
+def check_preview(issue_text):
+    for line in issue_text.split("\n"):
+        if line.startswith("Preview:"):
+            preview = line[len("Preview:"):].strip()
+            if preview == "":
+                return ["empty"]
+            if len(preview) > 90:
+                return ["too long"]
+            return []
+    return ["missing"]
+
+
+def check_greeting(issue_text):
+    if "{{first_name}}" in issue_text:
+        return []
+    return ["missing"]
+
+
+def check_links(issue_text):
+    link_count = len(issue_text.split("](https://")) - 1
+    link_count = link_count + len(issue_text.split("](http://")) - 1
+    if link_count == 0:
+        return ["no link"]
+    if link_count > 1:
+        return ["too many links"]
+    return []
+
+
+def check_footer(issue_text):
+    has_because = False
+    has_unsubscribe = False
+    for line in issue_text.split("\n"):
+        if line.startswith("You're getting this because"):
+            has_because = True
+        if "Unsubscribe: {{unsubscribe_url}}" in line:
+            has_unsubscribe = True
+    if has_because and has_unsubscribe:
+        return []
+    return ["missing"]
+
+
+def check_issue(issue_text):
+    problems = []
+    for problem in check_subject(issue_text):
+        problems.append("subject: " + problem)
+    for problem in check_preview(issue_text):
+        problems.append("preview: " + problem)
+    for problem in check_greeting(issue_text):
+        problems.append("greeting: " + problem)
+    for problem in check_links(issue_text):
+        problems.append("links: " + problem)
+    for problem in check_footer(issue_text):
+        problems.append("footer: " + problem)
+    return problems
+
+
 def next_send_date(run_date_text):
     run_date = date.fromisoformat(run_date_text)
     year = run_date.year
@@ -93,6 +157,16 @@ if len(sys.argv) > 1 and sys.argv[1] == "subscribers":
         if run_date_text is None:
             run_date_text = date.today().isoformat()
         print(joined_since(run_date_text, int(since_days)))
+
+if len(sys.argv) > 1 and sys.argv[1] == "check":
+    issue_text = read_issue_text(sys.argv[2])
+    problems = check_issue(issue_text)
+    if len(problems) == 0:
+        print("OK")
+    else:
+        for problem in problems:
+            print(problem)
+        sys.exit(1)
 
 if len(sys.argv) > 1 and sys.argv[1] == "next-send":
     run_date_text = flag_value("--run-date")
