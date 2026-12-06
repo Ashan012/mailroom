@@ -7,6 +7,7 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 
 - Use uv for everything.
 - Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
+- Behaviors first: I give the expected answers, you write them as checks, show them failing, then write the code.
 - Commit and push after every step.
 
 ## How I learn
