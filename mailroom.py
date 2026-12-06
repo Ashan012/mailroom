@@ -58,15 +58,18 @@ def bad_join_dates(lines):
 
 
 def check_subject(issue_text):
-    for line in issue_text.split("\n"):
-        if line.startswith("Subject:"):
-            subject = line[len("Subject:"):].strip()
-            if subject == "":
-                return ["empty"]
-            if len(subject) > 50:
-                return ["too long"]
-            return []
-    return ["missing"]
+    lines = issue_text.split("\n")
+    if not lines[0].startswith("Subject:"):
+        for line in lines:
+            if line.startswith("Subject:"):
+                return ["not first"]
+        return ["missing"]
+    subject = lines[0][len("Subject:"):].strip()
+    if subject == "":
+        return ["empty"]
+    if len(subject) > 50:
+        return ["too long"]
+    return []
 
 
 def check_preview(issue_text):
@@ -98,15 +101,31 @@ def check_links(issue_text):
 
 
 def check_footer(issue_text):
+    lines = issue_text.split("\n")
+    last = len(lines) - 1
+    while last >= 0 and lines[last].strip() == "":
+        last = last - 1
+    if last < 1:
+        return ["missing"]
+    before_last = lines[last - 1]
+    last_line = lines[last]
+    because_found = before_last.startswith("You're getting this because")
+    unsubscribe_found = "Unsubscribe: {{unsubscribe_url}}" in last_line
+    if because_found and unsubscribe_found:
+        return []
+    because_found = last_line.startswith("You're getting this because")
+    unsubscribe_found = "Unsubscribe: {{unsubscribe_url}}" in before_last
+    if because_found and unsubscribe_found:
+        return ["wrong order"]
     has_because = False
     has_unsubscribe = False
-    for line in issue_text.split("\n"):
+    for line in lines:
         if line.startswith("You're getting this because"):
             has_because = True
         if "Unsubscribe: {{unsubscribe_url}}" in line:
             has_unsubscribe = True
     if has_because and has_unsubscribe:
-        return []
+        return ["not at end"]
     return ["missing"]
 
 
