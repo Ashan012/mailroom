@@ -8,6 +8,7 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 - Use uv for everything.
 - Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
 - Behaviors first: I give the expected answers, you write them as pytest tests, show them failing, then write the code.
+- I decide the test cases and their answers. Never change an expected answer to make a test pass.
 - Never read today's date inside the logic. Pass the run date in; only the command line may read today's date.
 - Commit and push after every step.
 - When something breaks, show me the full error before changing anything.
