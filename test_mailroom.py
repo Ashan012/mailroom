@@ -1,15 +1,17 @@
-from mailroom import (
-    bad_join_dates,
+from mailroom.checks import (
     check_footer,
     check_greeting,
     check_issue,
     check_links,
     check_preview,
     check_subject,
+)
+from mailroom.issue import read_issue_text
+from mailroom.subscribers import (
+    bad_join_dates,
     count_by_group,
     joined_since,
     next_send_date,
-    read_issue_text,
     subscriber_lines,
     total_subscribers,
 )

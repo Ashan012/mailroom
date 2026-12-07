@@ -6,6 +6,8 @@ It reads the subscribers, checks an issue, and sends it to a practice mail serve
 ## Rules
 
 - Use uv for everything.
+- One module per job.
+- Only the commands module prints.
 - Never use a real person's email address. Use @example.com, and @resend.dev for practice sends.
 - Behaviors first: I give the expected answers, you write them as pytest tests, show them failing, then write the code.
 - I decide the test cases and their answers. Never change an expected answer to make a test pass.
